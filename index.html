@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b0c12" />
+  <meta property="og:title" content="神秘复苏：大昌市档案 — 第一章五幕灵异 RPG" />
+  <meta property="og:description" content="高燃 HD-2D 网页 RPG：重走大昌七中、福仁商场、黄岗村鬼棺、民国古宅头七复活与五秒计划终局！手机电脑即点即玩。" />
+  <title>神秘复苏：大昌市档案 — 第一章五幕灵异 RPG</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="cabinet">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">大昌市灵异档案</span>
+        <h1>神秘复苏：大昌市档案 <small>MYSTERY REVIVAL CH.1 · 960×540</small></h1>
+      </div>
+      <div class="toolbar">
+        <button id="btn-cg-gallery" class="hud-btn" title="随时打开大昌市绝密灵异 CG 档案馆 (快捷键 G)">🎞 CG 档案馆 (G)</button>
+        <button id="btn-dev" class="hud-btn desktop-only" title="呼出贴图热替换、挂点校准与战斗沙盒工具">开发面板 (F2)</button>
+        <button id="btn-crt" class="hud-btn desktop-only" title="切换复古扫描线滤镜">CRT 滤镜: 关</button>
+        <button id="btn-mute" class="hud-btn" title="开关芯片音乐与音效">音源: 开启</button>
+        <button id="btn-help" class="hud-btn desktop-only" title="查看框架模块说明">架构说明</button>
+      </div>
+    </header>
+
+    <main class="screen-wrap" id="screen-wrap">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+      <div class="hd2d-vignette"></div>
+      <div class="crt-overlay off" id="crt-overlay"></div>
+    </main>
+
+    <footer class="controls-bar">
+      <div class="key-hints">
+        <span><kbd>WASD</kbd>/<kbd>鼠标点击</kbd> 移动·对话</span>
+        <span><kbd>Z</kbd>/<kbd>Enter</kbd> 确认·调查</span>
+        <span><kbd>X</kbd>/<kbd>Esc</kbd> 菜单·存档</span>
+        <span><kbd>V</kbd> 载具乘降</span>
+        <span><kbd>M</kbd> 灵异雷达</span>
+        <span><kbd>Shift</kbd> 倍速·跳过CG</span>
+        <span><kbd>G</kbd> CG画廊</span>
+        <span><kbd>Tab</kbd> 小地图</span>
+        <span><kbd>F2</kbd> 调试台</span>
+      </div>
+      <div class="touch-pad" aria-label="快捷虚拟手柄">
+        <div class="dpad">
+          <button data-key="ArrowUp" class="dp-up" aria-label="上">▲</button>
+          <button data-key="ArrowLeft" class="dp-left" aria-label="左">◀</button>
+          <span class="dp-center" aria-hidden="true"></span>
+          <button data-key="ArrowRight" class="dp-right" aria-label="右">▶</button>
+          <button data-key="ArrowDown" class="dp-down" aria-label="下">▼</button>
+        </div>
+        <div class="ab-cluster">
+          <div class="ab-row sub-row">
+            <button data-key="KeyQ" class="btn-qe">◀切人(Q)</button>
+            <button data-key="KeyE" class="btn-qe">切人(E)▶</button>
+            <button data-key="ShiftLeft" class="btn-spd">倍速/跳CG</button>
+          </div>
+          <div class="ab-row main-row">
+            <button data-key="KeyM" class="btn-m">雷达(M)</button>
+            <button data-key="KeyV" class="btn-v">乘降(V)</button>
+            <button data-key="KeyX" class="btn-b">菜单(X)</button>
+            <button data-key="KeyZ" class="btn-a">确认(Z)</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- F2 Built-in Visual Modding, Hardpoint Calibrator & Sandbox Drawer -->
+  <aside class="dev-drawer hidden" id="dev-drawer">
+    <div class="dev-header">
+      <h2>🛠 引擎开发调试台 (F2)</h2>
+      <button id="btn-close-dev" class="hud-btn">关闭</button>
+    </div>
+
+    <section class="dev-sec">
+      <h3>1. 本地贴图 / 精灵表热替换预览</h3>
+      <div class="dev-row">
+        <label>目标资源 ID</label>
+        <select id="dev-sprite-id"></select>
+      </div>
+      <div class="dev-row two-col">
+        <label>列数(Cols) <input id="dev-sheet-cols" type="number" min="1" max="16" value="1" /></label>
+        <label>行数(Rows) <input id="dev-sheet-rows" type="number" min="1" max="16" value="1" /></label>
+      </div>
+      <label class="drop-zone" id="dev-drop-zone">
+        <span>点击选择或直接拖入本地 PNG 贴图即时替换</span>
+        <input id="dev-sprite-file" type="file" accept="image/*" hidden />
+      </label>
+    </section>
+
+    <section class="dev-sec">
+      <h3>2. 战车武器挂点实时校准</h3>
+      <div class="dev-row">
+        <select id="dev-tank-vis">
+          <option value="azure_wolf">黄金特勤战车 (azure_wolf)</option>
+          <option value="sand_bison">灵异公交·4444 (sand_bison)</option>
+          <option value="red_wasp">契约·鬼出租车 (red_wasp)</option>
+        </select>
+        <label><input id="dev-show-gizmos" type="checkbox" /> 挂点准星</label>
+      </div>
+      <div class="dev-grid">
+        <label>缩放 <input id="dev-tk-scale" type="number" step="0.02" value="0.86" /></label>
+        <label>主炮X <input id="dev-mg-x" type="number" value="-32" /></label>
+        <label>主炮Y <input id="dev-mg-y" type="number" value="30" /></label>
+        <label>S-E X <input id="dev-se-x" type="number" value="92" /></label>
+        <label>S-E Y <input id="dev-se-y" type="number" value="-6" /></label>
+        <label>炮口X <input id="dev-mz-x" type="number" value="-36" /></label>
+        <label>炮口Y <input id="dev-mz-y" type="number" value="40" /></label>
+      </div>
+      <div class="dev-row">
+        <input id="dev-tank-name" type="text" maxlength="14" placeholder="输入自定义车名..." style="flex:1;background:#1a1e2c;color:#f0ebe0;border:1px solid #4c5673;border-radius:3px;padding:3px 6px;font-size:12px;" />
+        <button id="btn-apply-tank-name" class="hud-btn">自由改名</button>
+      </div>
+      <button id="btn-copy-manifest" class="hud-btn full">复制当前战车挂点 JSON</button>
+    </section>
+
+    <section class="dev-sec">
+      <h3>3. 驭鬼者编队、CG解锁与战斗沙盒</h3>
+      <button id="dev-unlock-fleet" class="hud-btn primary full">★ 一键满编：4人组 + 3台灵异战车 + 全8张CG解锁</button>
+      <div class="dev-btn-row">
+        <button id="dev-bt-mob" class="hud-btn">鬼奴群战</button>
+        <button id="dev-bt-guard" class="hud-btn">换头鬼主</button>
+        <button id="dev-bt-xiaoqiang" class="hud-btn">不死王小强</button>
+        <button id="dev-bt-zhao" class="hud-btn">赵开明(古宅)</button>
+        <button id="dev-bt-boss" class="hud-btn">S级饿死鬼</button>
+      </div>
+    </section>
+
+    <section class="dev-sec">
+      <h3>4. 五幕八图瞬移与存档工具</h3>
+      <div class="dev-btn-row">
+        <button data-tp="rust_anchor,12,11" class="hud-btn">观江安全屋</button>
+        <button data-tp="bunker_b1,16,14" class="hud-btn">1.大昌七中</button>
+        <button data-tp="furen_mall,12,15" class="hud-btn">2.福仁商场</button>
+        <button data-tp="iron_anvil,12,8" class="hud-btn">黄岗村祠堂</button>
+        <button data-tp="huanggang_maze,14,18" class="hud-btn">3.黄岗古村</button>
+        <button data-tp="xiaoqiang_club,13,15" class="hud-btn">4.小强俱乐部</button>
+        <button data-tp="republic_mansion,13,16" class="hud-btn">5.民国古宅</button>
+        <button data-tp="wasteland,23,6" class="hud-btn">饿死鬼核心</button>
+      </div>
+      <div class="dev-btn-row">
+        <button id="dev-add-gold" class="hud-btn">+5000 G</button>
+        <button id="dev-full-heal" class="hud-btn">全满状态</button>
+        <button id="dev-export-save" class="hud-btn">导出存档</button>
+        <label class="hud-btn file-lbl">导入存档<input id="dev-import-save" type="file" accept=".json" hidden /></label>
+      </div>
+    </section>
+  </aside>
+
+  <div class="modal hidden" id="mod-guide">
+    <div class="modal-card">
+      <h2>《重装机兵》风格完整框架说明</h2>
+      <ul>
+        <li><strong>贴图与序列帧挂载总表</strong>：<code>src/data/assetManifest.ts</code>（支持静态 PNG、网格多帧精灵表、武器挂点与外部音频覆盖，也可按 <code>F2</code> 直接拖入本地图片实时预览）。</li>
+        <li><strong>数据驱动分支剧情引擎</strong>：<code>src/data/story.ts</code> + <code>src/engine/scriptRunner.ts</code>（支持立绘头像、分支选择、入队、夺车与 Boss 战触发）。</li>
+        <li><strong>3人3车+战犬编队 & 深度改装</strong>：<code>src/state/gameState.ts</code>（支持底盘开穴改造、守备强化、特殊炮弹仓、出租战车分成、金属探测器挖车与双镇传真传送）。</li>
+      </ul>
+      <button id="btn-close-help" class="hud-btn primary">返回游戏</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
