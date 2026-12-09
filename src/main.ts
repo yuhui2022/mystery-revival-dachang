@@ -4,7 +4,14 @@ import { BURIED_TREASURES, HUMAN_EQUIPS, makeTankPart } from './data/catalog.ts'
 import { CG_ARCHIVE, getCgEntry } from './data/cgCatalog.ts';
 import { STORY, STORY_SCRIPTS } from './data/story.ts';
 import { initDevStudio } from './dev/devTools.ts';
-import { getUnlockedCgIds, listSaveSlots, loadFromSlot } from './engine/saveManager.ts';
+import {
+  getAutoSaveSummary,
+  getUnlockedCgIds,
+  listSaveSlots,
+  loadAutoSave,
+  loadFromSlot,
+  saveAutoSlot,
+} from './engine/saveManager.ts';
 import { ScriptRunner, type ScriptHooks } from './engine/scriptRunner.ts';
 import {
   drawBattlePartyMember,
@@ -84,7 +91,7 @@ class IronEchoesGame {
         sz: 2 + Math.floor(Math.random() * 2),
       });
     }
-    if (listSaveSlots().some((s) => s.exists)) {
+    if (getAutoSaveSummary() || listSaveSlots().some((s) => s.exists)) {
       this.titleCursor = 1;
     }
     this.bindInput();
@@ -166,6 +173,7 @@ class IronEchoesGame {
       }
     }
     sound.playBgm(MAPS[mapId].bgm);
+    saveAutoSlot(this.state);
     this.showToast(`已抵达：${MAPS[mapId].name}`);
     if (mapId === 'iron_anvil') {
       this.triggerActCard('act2', '第 二 幕', '黄岗村 · 血色鬼棺', '整个村子本身就是一只无解的鬼');
@@ -224,6 +232,7 @@ class IronEchoesGame {
         }
         this.state.fleetMounted = false;
         sound.playBgm(MAPS[townId].bgm);
+        saveAutoSlot(this.state);
         this.showToast(`⚡ 鬼域折跃完成！全队与载具已抵达【${MAPS[townId].name}】！`);
       },
     };
@@ -453,6 +462,13 @@ class IronEchoesGame {
       this.scripts.run(STORY_SCRIPTS.prologue, this.state, this.scriptHooks);
       this.triggerActCard('act1', '第 一 幕', '七中鬼敲门 · 孤狼启程', '大昌市第七中学 · 一层鬼域初开');
     } else if (this.titleCursor === 1) {
+      const autoLoaded = loadAutoSave();
+      if (autoLoaded) {
+        sound.sfx('warp');
+        this.setState(autoLoaded);
+        this.showToast(`已从自动存档继续（${MAPS[autoLoaded.mapId]?.name ?? autoLoaded.mapId}）！`);
+        return;
+      }
       const firstExist = listSaveSlots().find((s) => s.exists);
       if (!firstExist) {
         sound.sfx('cancel');
@@ -1068,6 +1084,7 @@ class IronEchoesGame {
         this.screenFlash = { color: 'rgba(220,35,55,0.75)', timer: 0.65 };
         sound.sfx('shock');
         sound.playBgm('town');
+        saveAutoSlot(this.state);
         this.runSay(
           [
             '🪞 冰冷的镜面泛起涟漪——你在观江安全屋【民国鬼镜室】前重新睁开了双眼！',
@@ -1079,6 +1096,9 @@ class IronEchoesGame {
       }
       sound.playBgm(MAPS[this.state.mapId].bgm);
       if (after) after(res);
+      if (res.outcome === 'victory') {
+        saveAutoSlot(this.state);
+      }
     });
   }
 
@@ -1803,13 +1823,19 @@ class IronEchoesGame {
     ctx.fillStyle = '#ece4d4';
     ctx.fillText('原著前300章五幕长篇  ·  8图5大副本  ·  8张全屏动态CG  ·  3车舰队重装改装', 216, 148);
 
-    const hasSave = listSaveSlots().some((s) => s.exists);
+    const autoSummary = getAutoSaveSummary();
+    const hasSave = Boolean(autoSummary) || listSaveSlots().some((s) => s.exists);
     const cgCount = getUnlockedCgIds(this.state).length;
     drawWindow(ctx, 290, 408, 380, 120, 'blue');
     ctx.font = 'bold 15px "Microsoft YaHei", sans-serif';
+    const continueLabel = autoSummary
+      ? `▶ 继续游戏 (自动存档 · ${autoSummary.mapName})`
+      : hasSave
+        ? '▶ 读取存档 (继续驭鬼征途)'
+        : '▶ 读取存档 (暂无本地记录)';
     const opts = [
       '▶ 踏入大昌市 (开启五幕长篇档案)',
-      hasSave ? '▶ 读取存档 (继续驭鬼征途)' : '▶ 读取存档 (暂无本地记录)',
+      fitTextPx(ctx, continueLabel, 344),
       `▶ 灵异 CG 档案馆 (已收录 ${cgCount} / ${CG_ARCHIVE.length})`,
     ];
     opts.forEach((label, idx) => {

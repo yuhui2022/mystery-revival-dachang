@@ -7,9 +7,11 @@ import type { GameState, HumanEquip, TankPart } from '../types.ts';
 import { MAPS } from '../world/maps.ts';
 
 const SLOT_PREFIX = 'iron_echoes_save_slot_';
+const AUTOSAVE_KEY = 'iron_echoes_autosave_v2';
 const CG_GALLERY_KEY = 'iron_echoes_cg_gallery_v1';
 
 let cachedSaveSlots: SaveSlotSummary[] | null = null;
+let cachedAutoSave: SaveSlotSummary | null | undefined = undefined;
 let cachedGlobalCgIds: string[] | null = null;
 
 export interface SaveSlotSummary {
@@ -114,6 +116,64 @@ export function saveToSlot(slot: number, state: GameState): { ok: boolean; msg: 
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
     return { ok: false, msg: `存档失败（浏览器存储受限或空间已满）：${detail}` };
+  }
+}
+
+export function saveAutoSlot(state: GameState): boolean {
+  try {
+    const now = new Date();
+    const stamp = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const env: StoredSaveEnvelope = {
+      savedAt: stamp,
+      state: structuredClone(state),
+    };
+    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(env));
+    cachedAutoSave = undefined;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function getAutoSaveSummary(): SaveSlotSummary | null {
+  if (cachedAutoSave !== undefined) return cachedAutoSave;
+  try {
+    const raw = localStorage.getItem(AUTOSAVE_KEY);
+    if (!raw) {
+      cachedAutoSave = null;
+      return null;
+    }
+    const env = JSON.parse(raw) as StoredSaveEnvelope;
+    const st = env.state;
+    if (!st || st.saveVersion !== 2) {
+      cachedAutoSave = null;
+      return null;
+    }
+    cachedAutoSave = {
+      slot: 0,
+      exists: true,
+      mapName: MAPS[st.mapId]?.name ?? st.mapId,
+      leaderLv: st.party[0]?.level ?? 1,
+      gold: st.gold,
+      tankCount: st.tanks.filter((t) => t.unlocked).length,
+      savedAt: env.savedAt,
+    };
+    return cachedAutoSave;
+  } catch {
+    cachedAutoSave = null;
+    return null;
+  }
+}
+
+export function loadAutoSave(): GameState | null {
+  try {
+    const raw = localStorage.getItem(AUTOSAVE_KEY);
+    if (!raw) return null;
+    const env = JSON.parse(raw) as StoredSaveEnvelope;
+    if (!env.state || env.state.saveVersion !== 2) return null;
+    return hydrateState(env.state);
+  } catch {
+    return null;
   }
 }
 

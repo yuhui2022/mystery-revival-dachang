@@ -276,3 +276,15 @@ node scripts/build-static.mjs   # 零依赖打包纯静态网站至 dist/（可�
   - `node scripts/build-static.mjs` + `node server.mjs --check` -> 全部通过（`8.96 MB`，`8ms` 数据校验 OK）。
   - 手机竖屏 `390×844` 实机验收 `http://127.0.0.1:4173/dist/index.html`（`0` 控制台报错，`50/50` 请求 `200 OK`）：纯静态 `dist/` 包零后端正常运行，虚拟十字键、`确认(Z)`、`倍速/跳CG`、`菜单(X)` 全部触控生效，截图 `browser_evidence/98bb236c-5d9b-4e46-84ff-4f629fd7588b/final_step_999.png`。
 - 给下一位的建议：将 `dist/` 部署到任意免费静态托管平台即可获得 HTTPS 分享链接发往微信/小红书/B站；如需更新游戏，改完代码后重跑 `node scripts/build-static.mjs` 重新发布 `dist/` 即可。
+
+### [2026-12-09 21:19] Antigravity（静默自动存档 + GitHub Pages 正式上线）
+- 目标：修复 GitHub Pages 双 job 部署并正式上线 `https://yuhui2022.github.io/mystery-revival-dachang/`；新增独立静默自动存档槽（不覆盖 3 个手动存档槽），方便手机端玩家随时退出续玩。
+- 已完成：
+  - `.github/workflows/deploy-pages.yml`：拆分为官方双 job（`build` → `deploy`），已自动部署上线并通过浏览器 `0` 报错实机核验。
+  - `src/engine/saveManager.ts` & `src/main.ts`：新增独立自动存档键 `iron_echoes_autosave_v2`（`saveAutoSlot`、`getAutoSaveSummary`、`loadAutoSave`，复用 `hydrateState` 跨版本自动迁移与内存缓存），在切图传送、城镇折跃、战斗胜利与战败回城时静默保存；标题画面“继续游戏”优先读取自动存档并展示所在地图名。
+- 未完成 / 阻塞：无。
+- 新增或变更的 ID / flag / 资产：新增本地存储键 `iron_echoes_autosave_v2`（不影响既有 3 个手动槽 `iron_echoes_save_slot_1..3` 与 `saveVersion: 2`）。
+- 验证结果：
+  - `node server.mjs --check` -> 17 模块 OK + `10ms` 数据校验 OK；`node scripts/build-static.mjs` -> `8.96 MB` 构建 OK；Node 单元测试 `AUTOSAVE OK`。
+  - 线上实机 `https://yuhui2022.github.io/mystery-revival-dachang/` 首次部署实测 HTTP `200`、`0` 报错、`50/50` 请求成功（本次自动存档已推送触发自动重部署）。
+- 给下一位的建议：现在每次本地改动只需 `git push` 即可自动更新线上分享链接；后续可直接收集玩家试玩反馈或开启第二章（中山市/凯撒大酒店）。
