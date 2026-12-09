@@ -288,3 +288,12 @@ node scripts/build-static.mjs   # 零依赖打包纯静态网站至 dist/（可�
   - `node server.mjs --check` -> 17 模块 OK + `10ms` 数据校验 OK；`node scripts/build-static.mjs` -> `8.96 MB` 构建 OK；Node 单元测试 `AUTOSAVE OK`。
   - 线上实机 `https://yuhui2022.github.io/mystery-revival-dachang/` 首次部署实测 HTTP `200`、`0` 报错、`50/50` 请求成功（本次自动存档已推送触发自动重部署）。
 - 给下一位的建议：现在每次本地改动只需 `git push` 即可自动更新线上分享链接；后续可直接收集玩家试玩反馈或开启第二章（中山市/凯撒大酒店）。
+
+### [2026-12-09 21:23] Antigravity（序章重构：普通高中生七中鬼敲门 → 三重生死抉择吞眼觉醒）
+- 目标：修正开局跳过鬼眼觉醒过程过于突兀的问题，改为完整的交互式序章体验。
+- 已完成：
+  - `src/data/story.ts` & `src/main.ts`：重写 `prologue` 脚本与开场幕间卡——玩家以普通高三学生身份开局，完整经历周正晚自习讲三条铁律、停电鬼敲门停顿求生、遭遇“重生者”方镜借鬼杀鬼反制夺人皮纸、绝境白骨树前亲手吞下血红眼珠触发红光震屏 + CG-01《白骨鬼眼 · 一层鬼域初开》觉醒，最终逃入观江安全屋接通刘小雨卫星电话正式开启第一幕。
+- 未完成 / 阻塞：无（旧存档 100% 兼容）。
+- 新增或变更的 ID / flag / 资产：无 ID/flag/资产变更。
+- 验证结果：`node server.mjs --check`（17 模块 + `9ms` 递归剧本与立绘/CG 引用全校验 OK）+ `node scripts/build-static.mjs`（`8.97 MB`，`102ms` OK），已推送触发 GitHub Pages 自动部署。
+- 给下一位的建议：刷新线上链接点击「踏入大昌市」即可体验完整序章。

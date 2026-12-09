@@ -460,7 +460,7 @@ class IronEchoesGame {
       sound.playBgm(MAPS[this.state.mapId].bgm);
       this.state.flags.introSeen = true;
       this.scripts.run(STORY_SCRIPTS.prologue, this.state, this.scriptHooks);
-      this.triggerActCard('act1', '第 一 幕', '七中鬼敲门 · 孤狼启程', '大昌市第七中学 · 一层鬼域初开');
+      this.triggerActCard('act1', '序章 · 第一幕', '七中鬼敲门 · 绝境觉醒', '高三晚自习 · 从普通人到鬼眼驭鬼者');
     } else if (this.titleCursor === 1) {
       const autoLoaded = loadAutoSave();
       if (autoLoaded) {
