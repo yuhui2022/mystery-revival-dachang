@@ -1671,7 +1671,7 @@ class IronEchoesGame {
   private getCurrentObjective(): string {
     const f = this.state.flags;
     if (!f.tankAcquired) {
-      const sub = f.wangBriefed ? '' : '（出发前可找室内王小明领实验补给）';
+      const sub = f.zwSponsor1 ? '' : '（出发前可找院子里张伟领应急经费，或查人皮纸线索）';
       return `第1幕①[孤狼]：杨间独自出南门前往东南【大昌七中(34,24)】，夺回1号黄金战车${sub}`;
     }
     if (!f.furenCleared) {

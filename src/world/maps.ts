@@ -346,6 +346,7 @@ export const MAPS: Record<MapId, GameMap> = {
         sprite: 'npc_wang',
         x: 14,
         y: 12,
+        visibleFlag: { flag: 'coffinInspected', equals: true },
       },
       {
         id: 'zhang_wei_npc',

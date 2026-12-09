@@ -95,7 +95,7 @@ node scripts/build-static.mjs   # 零依赖打包纯静态网站至 dist/（可�
 | `rex` | **张韩**（背后恶鬼刺青） | 第三幕俱乐部 | classId `soldier`；原本是张伟，ID 未改 |
 | `bolt` | **死机无头鬼影** | 第四幕头七复活 | classId `dog`、`isDog: true`；原本是鬼梦恶犬，复用“战犬”机制 |
 
-- **王小明**：非战斗 NPC（观江安全屋实验室，id `prof_wang_npc`，贴图 `ow_npc_wang` / `portrait_wangxiaoming`）。
+- **王小明**：非战斗 NPC（观江安全屋实验室，id `prof_wang_npc`，贴图 `ow_npc_wang` / `portrait_wangxiaoming`），**仅在第二幕黄岗村结束（`coffinInspected === true`）后登场**。
 - **张伟**：非战斗 NPC，富二代金主死党（id `zhang_wei_npc`，贴图 `ow_npc_zhangwei` / `portrait_zhangwei`），分幕赞助金币。
 - **贴图文件名沿用旧 ID**：`char_lin.png`=冯全无枪战斗图，`char_rex.png`=张韩无枪战斗图，`char_bolt.png`=死机无头鬼影战斗图；`ow_lin/ow_rex/ow_bolt.png` 同理。**不要为了“名字对得上”而重命名 ID**，会破坏存档与大量引用。需要新增角色时，用新 ID。
 - 旧存档迁移：`saveManager.ts` 的 `hydrateState` 按 ID 合并 `party`/`tanks`，用 `HUMAN_EQUIPS`/`TANK_PART_TEMPLATES` 刷新展示字段（保留 `uid`/`ammo`/`damaged`），并在 `!flags.caesarLinJoined` 时保持 `lin.inParty=false`。
@@ -297,3 +297,10 @@ node scripts/build-static.mjs   # 零依赖打包纯静态网站至 dist/（可�
 - 新增或变更的 ID / flag / 资产：无 ID/flag/资产变更。
 - 验证结果：`node server.mjs --check`（17 模块 + `9ms` 递归剧本与立绘/CG 引用全校验 OK）+ `node scripts/build-static.mjs`（`8.97 MB`，`102ms` OK），已推送触发 GitHub Pages 自动部署。
 - 给下一位的建议：刷新线上链接点击「踏入大昌市」即可体验完整序章。
+
+### [2026-12-09 21:26] Antigravity（原著时间线修正：王小明改为黄岗村之后登场）
+- 目标：修正王小明第一幕过早出现在观江安全屋的问题，使其严格在第二幕黄岗村鬼棺事件结束后登场。
+- 已完成：
+  - `src/world/maps.ts`：为 `rust_anchor` 的 `prof_wang_npc` 添加 `visibleFlag: { flag: 'coffinInspected', equals: true }`。
+  - `src/data/story.ts` & `src/main.ts`：清理第一幕序章与任务目标中提前提及王小明的文案，改为黄岗村破局后由系统提示王小明抵达观江安全屋；顺手修正王小明对话中残留的一处“把枪收起来”→“把鬼域收起来”。
+- 验证结果：`node server.mjs --check`（17 模块 + `9ms` 数据校验 OK）+ `node scripts/build-static.mjs`（`8.97 MB`）通过，已推送 GitHub 自动部署。
