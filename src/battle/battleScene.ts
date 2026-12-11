@@ -587,7 +587,7 @@ export class BattleScene {
         } else {
           cmds.push({
             label: '鬼眼 · 红光挪移 (反噬8HP)',
-            desc: '第一幕独行求生技：以一层鬼域红光短暂挪移身形，恢复 25 HP 并令敌方陷入 2 回合【红光错位】(袭击45%落空)！',
+            desc: '一层鬼域红光冲击敌方全体（0.72倍伤害 + 2回合45%错位），并借红光挪移回复 25 HP（先扣8HP反噬，满血时不溢出）',
             needsTarget: false,
             build: (tIdx) => ({
               actorKind: 'human',
@@ -901,11 +901,13 @@ export class BattleScene {
     }
 
     if (this.phase === 'select_cmd') {
-      const start = Math.max(0, Math.min(this.cmdCursor - 2, this.commands.length - 4));
-      const slice = this.commands.slice(start, start + 4);
+      const maxRows = 6;
+      const rowH = this.commands.length > 4 ? 19 : 22;
+      const start = Math.max(0, Math.min(this.cmdCursor - 3, this.commands.length - maxRows));
+      const slice = this.commands.slice(start, start + maxRows);
       for (let i = 0; i < slice.length; i++) {
-        const ry = 408 + i * 22;
-        if (cx >= 22 && cx <= 286 && cy >= ry && cy <= ry + 21) {
+        const ry = 408 + i * rowH;
+        if (cx >= 22 && cx <= 286 && cy >= ry && cy <= ry + rowH - 1) {
           this.cmdCursor = start + i;
           this.handleKey('Enter');
           return;
@@ -1689,7 +1691,7 @@ export class BattleScene {
         );
         if (e.hp <= 0) {
           this.spawnExplosion(cx, cy, 48);
-          this.pushLog(`成功关押/击溃了【${e.name}】！`);
+          this.pushLog(`【${e.name}】已被压制关押！`);
         } else if (e.templateId === 'wang_xiaoqiang' && !e.revivedOnce && e.hp <= e.maxHp * 0.35) {
           e.revivedOnce = true;
           if (e.cemented) {
@@ -2566,18 +2568,20 @@ export class BattleScene {
         401
       );
 
-      ctx.font = '14px "Microsoft YaHei", sans-serif';
-      const start = Math.max(0, Math.min(this.cmdCursor - 2, this.commands.length - 4));
-      const slice = this.commands.slice(start, start + 4);
+      const maxRows = 6;
+      const rowH = this.commands.length > 4 ? 19 : 22;
+      ctx.font = this.commands.length > 4 ? '13px "Microsoft YaHei", sans-serif' : '14px "Microsoft YaHei", sans-serif';
+      const start = Math.max(0, Math.min(this.cmdCursor - 3, this.commands.length - maxRows));
+      const slice = this.commands.slice(start, start + maxRows);
       slice.forEach((cmd, i) => {
         const idx = start + i;
         const sel = idx === this.cmdCursor;
         if (sel) {
           ctx.fillStyle = 'rgba(255, 216, 117, 0.14)';
-          ctx.fillRect(26, 409 + i * 22, 252, 20);
+          ctx.fillRect(26, 408 + i * rowH, 252, rowH - 1);
         }
         ctx.fillStyle = sel ? '#fff6b3' : '#d2d9e8';
-        ctx.fillText(fitTextPx(ctx, `${sel ? '▶ ' : '   '}${cmd.label}`, 248), 30, 424 + i * 22);
+        ctx.fillText(fitTextPx(ctx, `${sel ? '▶ ' : '   '}${cmd.label}`, 248), 30, 422 + i * rowH);
       });
 
       const curCmd = this.commands[this.cmdCursor];

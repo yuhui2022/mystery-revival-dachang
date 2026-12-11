@@ -304,3 +304,14 @@ node scripts/build-static.mjs   # 零依赖打包纯静态网站至 dist/（可�
   - `src/world/maps.ts`：为 `rust_anchor` 的 `prof_wang_npc` 添加 `visibleFlag: { flag: 'coffinInspected', equals: true }`。
   - `src/data/story.ts` & `src/main.ts`：清理第一幕序章与任务目标中提前提及王小明的文案，改为黄岗村破局后由系统提示王小明抵达观江安全屋；顺手修正王小明对话中残留的一处“把枪收起来”→“把鬼域收起来”。
 - 验证结果：`node server.mjs --check`（17 模块 + `9ms` 数据校验 OK）+ `node scripts/build-static.mjs`（`8.97 MB`）通过，已推送 GitHub 自动部署。
+
+### [2026-12-11 16:48] Antigravity（修复玩家首轮实玩反馈的 7 项核心问题）
+- 目标：逐项修复用户实机试玩反馈的 7 处卡点与体验问题（福仁商场中庭卡死、总闸房入口过窄、菜单页签点击/QE、遇敌太频、脱离战斗误触乘降、移动手感、战斗文案）。
+- 已完成：
+  - `src/world/maps.ts`：打通 `FUREN_MALL_ASCII` 中央直通三楼中庭通道（移除阻挡 `y=7` 实墙与 `y=9` 水坑并拓宽中庭入口），敞开总闸房与试衣间朝向中央大厅的入口；全战斗地图 `encounterRate` 减半至 `0.032–0.035`。
+  - `src/ui/panels.ts` & `src/main.ts`：新增 `PanelManager.handlePointer` 支持直接点击菜单/改装屋顶部全部 5 个页签；修复 `Q/E` 在单人/单车页签被吞的问题（改为切页）；精简页签标题并高亮当前页。
+  - `src/main.ts`：战后免遇敌安全步数增至 `10` 步、传送后 `8` 步；将大地图移动插值由指数缓动改为**匀速线性单格推进**，彻底消除轻按方向键“只挪半格”的粘滞感。
+  - `src/battle/battleScene.ts`：战斗指令框改为最多同时显示 `6` 行（`rowH=19`，指针与渲染共用），让 `乘降` 与 `脱离战斗` 同时完整可见、点击 `脱离战斗` 100% 立即撤离；胜利击败日志改为 `【xxx】已被压制关押！`，并补充 `鬼眼 · 红光挪移` 完整说明（0.72倍全体红光伤害 + 2回合错位 + 先扣8HP反噬再回25HP且满血不溢出）。
+- 验证结果：
+  - `node server.mjs --check` -> 17 模块 OK + `8ms` 数据校验 OK；`node scripts/build-static.mjs` -> `8.97 MB` OK。
+  - 浏览器实机回归 `http://127.0.0.1:4173/?v=fix7`（`0` 报错、`50/50` 资源 `200 OK`）：实测菜单页签直接点击与 `E` 键切换、福仁商场 `(19,14)` 合闸后直行北上 `(13,4)` 畅通触发换头鬼主 Boss、战斗 6 行指令全显且点击 `脱离战斗` 立即撤离，截图 `browser_evidence/98bb236c-5d9b-4e46-84ff-4f629fd7588b/final_step_1125.png`，已推送 GitHub 自动部署。

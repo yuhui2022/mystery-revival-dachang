@@ -100,13 +100,56 @@ export class PanelController {
     return active[this.selectedMemberIdx] ?? state.party[0];
   }
 
+  public handlePointer(cx: number, cy: number): boolean {
+    if (this.active === 'menu' && cy >= 38 && cy <= 78) {
+      const bounds = [
+        [44, 180],
+        [180, 336],
+        [336, 492],
+        [492, 600],
+        [600, 706],
+      ];
+      for (let i = 0; i < bounds.length; i++) {
+        if (cx >= bounds[i][0] && cx < bounds[i][1]) {
+          if (this.tabIdx !== i) {
+            this.tabIdx = i;
+            this.cursor = 0;
+            this.notice = '';
+            sound.sfx('cursor');
+          }
+          return true;
+        }
+      }
+    } else if (this.active === 'garage' && cy >= 38 && cy <= 78) {
+      const bounds = [
+        [44, 184],
+        [184, 326],
+        [326, 466],
+        [466, 616],
+        [616, 760],
+      ];
+      for (let i = 0; i < bounds.length; i++) {
+        if (cx >= bounds[i][0] && cx < bounds[i][1]) {
+          if (this.tabIdx !== i) {
+            this.tabIdx = i;
+            this.cursor = 0;
+            this.notice = '';
+            sound.sfx('cursor');
+          }
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   public handleKey(code: string, state: GameState, mapAllowsTank: boolean, cbs: PanelCallbacks): void {
     if (code === 'KeyX' || code === 'KeyK' || code === 'Escape') {
       this.close();
       return;
     }
 
-    // Q / E switches selected member on Human Gear Tab, bounty on Bounty Tabs, or selected tank!
+    // Q / E switches selected member/tank/bounty when multiple exist; otherwise switches menu tabs cleanly!
     if (code === 'KeyQ' || code === 'KeyE') {
       if ((this.active === 'menu' && this.tabIdx === 3) || this.active === 'hunter_office') {
         const len = Math.max(1, state.bounties.length);
@@ -122,7 +165,14 @@ export class PanelController {
           this.cursor = 0;
           sound.sfx('cursor');
           this.notice = `已切换整备成员：【${active[this.selectedMemberIdx].name}】`;
+          return;
         }
+      }
+      if (this.active === 'menu' && (this.tabIdx === 0 || this.tabIdx === 1 || this.tabIdx === 4 || (this.tabIdx === 2 && getUnlockedTanks(state).length <= 1))) {
+        this.tabIdx = (this.tabIdx + (code === 'KeyE' ? 1 : 4)) % 5;
+        this.cursor = 0;
+        this.notice = '';
+        sound.sfx('cursor');
         return;
       }
       const unlocked = getUnlockedTanks(state);
@@ -832,9 +882,13 @@ export class PanelController {
   private renderPauseMenu(ctx: CanvasRenderingContext2D, state: GameState): void {
     drawWindow(ctx, 36, 30, 888, 480, 'blue');
     ctx.font = 'bold 14px "Microsoft YaHei", sans-serif';
-    const tabs = ['1.编队·物资', '2.驭鬼武具(Q/E)', '3.多车改装(Q/E)', '4.悬赏令', '5.存档'];
+    const tabs = ['1.编队·物资', '2.驭鬼武具', '3.多车改装', '4.悬赏令', '5.存档'];
     const tabXs = [54, 188, 344, 500, 608];
     tabs.forEach((t, i) => {
+      if (i === this.tabIdx) {
+        ctx.fillStyle = 'rgba(255, 226, 117, 0.14)';
+        ctx.fillRect(tabXs[i] - 8, 46, 128, 26);
+      }
       ctx.fillStyle = i === this.tabIdx ? '#ffe275' : '#8d9bb5';
       ctx.fillText(i === this.tabIdx ? `【${t}】` : t, tabXs[i], 64);
     });

@@ -161,7 +161,7 @@ class IronEchoesGame {
     this.state.y = y;
     this.renderX = x;
     this.renderY = y;
-    this.encounterGraceSteps = 4;
+    this.encounterGraceSteps = 8;
     if (!MAPS[mapId].allowsTank) {
       this.state.fleetMounted = false;
     }
@@ -363,6 +363,7 @@ class IronEchoesGame {
       }
 
       if (this.panels.active !== 'none') {
+        if (this.panels.handlePointer(cx, cy)) return;
         if (cx < 44 || cx > 916 || cy < 28 || cy > 512) {
           this.panels.close();
         }
@@ -1070,10 +1071,10 @@ class IronEchoesGame {
     this.battle = new BattleScene(this.state, enemyIds, bgStyle, (res) => {
       this.battle = null;
       this.mode = 'explore';
-      this.encounterGraceSteps = 5;
+      this.encounterGraceSteps = 10;
       if (res.outcome === 'defeat') {
         this.resetTransientState(true);
-        this.encounterGraceSteps = 5;
+        this.encounterGraceSteps = 10;
         this.state.mapId = 'rust_anchor';
         this.state.x = 20;
         this.state.y = 4;
@@ -1224,17 +1225,18 @@ class IronEchoesGame {
     }
     if (this.mode !== 'explore') return;
 
-    const interpSpeed = this.state.fleetMounted ? 10.5 : 8.8;
+    const moveSpeed = this.state.fleetMounted ? 9.0 : 7.5;
     const dx = this.state.x - this.renderX;
     const dy = this.state.y - this.renderY;
-    if (Math.hypot(dx, dy) > 2.5) {
+    const dist = Math.hypot(dx, dy);
+    if (dist > 2.5) {
       this.renderX = this.state.x;
       this.renderY = this.state.y;
-    } else if (Math.hypot(dx, dy) > 0.004) {
-      const step = Math.min(1, dt * interpSpeed);
-      this.renderX += dx * step;
-      this.renderY += dy * step;
-      this.stepPhase = (this.stepPhase + dt * 3.8) % 1;
+    } else if (dist > 0.004) {
+      const step = Math.min(dist, dt * moveSpeed);
+      this.renderX += (dx / dist) * step;
+      this.renderY += (dy / dist) * step;
+      this.stepPhase = (this.stepPhase + dt * 4.2) % 1;
     } else {
       this.renderX = this.state.x;
       this.renderY = this.state.y;
